@@ -3,70 +3,50 @@ require 'open-uri'
 require 'json'
 
 class Importer
-  def game(url)
+  def game(id)
     box = {:final => false, :players => []}
     begin
-      data = JSON.parse(open("https://api-secure.sports.yahoo.com/v1/editorial/s/boxscore/#{url}").read)
-      box[:final] = true if data["service"]["boxscore"]["game"]["status_type"] === "status.type.final"
-      boxscore = data["service"]["boxscore"]["game"]["navigation_links"]["boxscore"]["url"]
-      data["service"]["boxscore"]["player_stats"].each do |k, val|
-        stats = val["ncaab.stat_variation.2"]
-        threes = stats["ncaab.stat_type.30"].split('-')
-        free_throws = stats["ncaab.stat_type.29"].split('-')
-        box[:players] << {
-          :id => k,
-          :points => stats["ncaab.stat_type.13"].to_i,
-          :threes => threes[0].to_i,
-          :threes_attempted => threes[1].to_i,
-          :rebounds => stats["ncaab.stat_type.16"].to_i,
-          :assists => stats["ncaab.stat_type.17"].to_i,
-          :steals => stats["ncaab.stat_type.18"].to_i,
-          :blocks => stats["ncaab.stat_type.19"].to_i,
-          :turnovers => stats["ncaab.stat_type.20"].to_i,
-          :fouls => stats["ncaab.stat_type.22"].to_i,
-          :fts => free_throws[0].to_i,
-          :fts_attempted => free_throws[1].to_i,
-          :boxscore => boxscore
-        }
-      end
-    rescue => e
-      puts "Caught exception finding points for game #{url}: #{e}"
-    end
-    box
-  end
+      data = JSON.parse(open("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=#{id}", "User-Agent" => "Mozilla/5.0").read)
+      box[:final] = data["header"]["competitions"][0]["status"]["type"]["completed"]
+      boxscore = "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/#{id}"
 
-  def date(id)
-    begin
-      data = JSON.parse(open("https://api-secure.sports.yahoo.com/v1/editorial/s/scoreboard?leagues=ncaab&date=#{id}").read)
-      return data["games"].keys
-    rescue => e
-      puts "Caught exception finding games for date #{id}: #{e}"
-      return []
-    end
-  end
-
-  def all_teams
-    teams = []
-    begin
-      doc = Nokogiri::HTML(open("https://sports.yahoo.com/ncaa/basketball/teams"))
-      doc.search("a").each do |line|
-        if line.to_html.match(/ncaab\/teams\//)
-          teams << line.to_html.match(/ncaab\/teams\/(.*)\"/)[1]
+      data["boxscore"]["players"].each do |team|
+        team["statistics"][0]["athletes"].each do |player|
+          stats = player["stats"]
+          if stats.length > 0
+            threes = stats[3].split('-')
+            free_throws = stats[4].split('-')
+            box[:players] << {
+              :id => player["athlete"]["id"],
+              :points => stats[1].to_i,
+              :threes => threes[0].to_i,
+              :threes_attempted => threes[1].to_i,
+              :rebounds => stats[5].to_i,
+              :assists => stats[6].to_i,
+              :steals => stats[8].to_i,
+              :blocks => stats[9].to_i,
+              :turnovers => stats[7].to_i,
+              :fouls => stats[12].to_i,
+              :fts => free_throws[0].to_i,
+              :fts_attempted => free_throws[1].to_i,
+              :boxscore => boxscore
+            }
+          end
         end
       end
     rescue => e
-      puts "Caught exception finding all the teams: #{e}"
+      puts "Caught exception finding points for game #{id}: #{e}"
     end
-    teams
+    box
   end
 
   def players_on_team(team_id)
     players = []
     begin
-      data = JSON.parse(open("https://sports.yahoo.com/site/api/resource/sports.team.roster;id=ncaab.t.#{team_id}").read)
-      teamname = data["team"]["full_name"]
-      data["players"].each do |k, val|
-        players << {:id => k, :name => val["display_name"], :team => teamname}
+      data = JSON.parse(open("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/#{team_id}/roster", "User-Agent" => "Mozilla/5.0").read)
+      teamname = data["team"]["displayName"]
+      data["athletes"].each do |ath|
+        players << {:id => ath["id"], :name => ath["displayName"], :team => teamname}
       end
     rescue => e
       puts "Caught exception finding all the players for #{team_id}: #{e}"

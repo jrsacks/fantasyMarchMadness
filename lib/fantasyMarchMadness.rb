@@ -122,21 +122,6 @@ class App < Sinatra::Base
     game.to_json
   end
 
-  #load all games for date
-  get '/date/:id' do |id|
-    games = settings.importer.date(id)
-    games.each do |game_id|
-      game = settings.importer.game(game_id)
-      settings.scoreboard.update_game(game_id, game)
-    end
-    games.to_json
-  end
-
-  #return list of teams
-  get '/allteams' do
-    settings.importer.all_teams.to_json
-  end
-
   #load players on team
   # example michigan - 357
   get '/players/:id' do |id|
