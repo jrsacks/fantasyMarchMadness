@@ -1,6 +1,6 @@
 var teams = [];
 function currentYear(){
-  return window.location.pathname === '/' || historicYear() === '2026';
+  return window.location.pathname === '/' || historicYear() === '2027';
 }
 
 function historicYear() {
