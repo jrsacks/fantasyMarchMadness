@@ -6,7 +6,7 @@ class Importer
   def game(id)
     box = {:final => false, :players => []}
     begin
-      data = JSON.parse(open("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=#{id}", "User-Agent" => "Mozilla/5.0").read)
+      data = JSON.parse(open("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=#{id}", "User-Agent" => "Mozilla/5.0", ssl_verify_mode: OpenSSL::SSL::VERIFY_NONE).read)
       box[:final] = data["header"]["competitions"][0]["status"]["type"]["completed"]
       boxscore = "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/#{id}"
 
@@ -43,7 +43,7 @@ class Importer
   def players_on_team(team_id)
     players = []
     begin
-      data = JSON.parse(open("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/#{team_id}/roster", "User-Agent" => "Mozilla/5.0").read)
+      data = JSON.parse(open("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/#{team_id}/roster", "User-Agent" => "Mozilla/5.0", ssl_verify_mode: OpenSSL::SSL::VERIFY_NONE).read)
       teamname = data["team"]["displayName"]
       data["athletes"].each do |ath|
         players << {:id => ath["id"], :name => ath["displayName"], :team => teamname}

@@ -4,7 +4,7 @@ require 'json'
 require 'open-uri'
 
 date = ARGV[0] || Time.now.to_s.split(' ').first.gsub('-', '')
-data = JSON.parse(open("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=7&dates=#{date}&limit=100", "User-Agent" => "Mozilla/5.0").read)
+data = JSON.parse(open("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=7&dates=#{date}&limit=100", "User-Agent" => "Mozilla/5.0", ssl_verify_mode: OpenSSL::SSL::VERIFY_NONE).read)
 data["events"].each do |game|
   if game["competitions"][0]["conferenceCompetition"]
     start_time = DateTime.parse(game["date"]).new_offset("-0600").to_time
