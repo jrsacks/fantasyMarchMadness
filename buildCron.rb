@@ -1,5 +1,6 @@
 #!/usr/bin/env ruby
 
+require 'openssl'
 require 'json'
 require 'open-uri'
 
