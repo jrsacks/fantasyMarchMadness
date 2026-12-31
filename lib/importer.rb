@@ -31,7 +31,7 @@ class Importer
               :fouls => stats[12].to_i,
               :fts => free_throws[0].to_i,
               :fts_attempted => free_throws[1].to_i,
-              :boxscore => boxscore
+              :boxscore => boxscore,
               :date => date
             }
           end
