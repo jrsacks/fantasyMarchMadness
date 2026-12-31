@@ -195,12 +195,17 @@ function buildPlayer(player, index){
     var gameTotal = pointsForGame(stats, player.captain, player.superCaptain, player.name);
     if(stats.boxscore){
       var dateStr = dateStringFromGameId(stats.boxscore);
-      playerGame.find('.game-link').append($('<a>').attr('href',"http://sports.yahoo.com" + stats.boxscore).text(dateStr));
+      if(stats.date){
+          dateStr = stats.date.replaceAll('-','/');
+          playerGame.find('.game-link').append($('<a>').attr('href',stats.boxscore).text(dateStr));
+      } else {
+          playerGame.find('.game-link').append($('<a>').attr('href',"http://sports.yahoo.com" + stats.boxscore).text(dateStr));
+      }
       if(dateStr == today || (now.getHours() < 11 && dateStr == yesterday)){
         playerGame.addClass('today');
       }
       var dateOfGame = stats.boxscore.split('-').last().slice(0,8);
-      var gameDate  = dateOfGame.slice(0,4) + "-" + dateOfGame.slice(4,6) + "-" + dateOfGame.slice(6,8);
+      var gameDate  = stats.date || dateOfGame.slice(0,4) + "-" + dateOfGame.slice(4,6) + "-" + dateOfGame.slice(6,8);
       if(player.captain && player.captain == gameDate){
           playerGame.find('.multiplier').addClass('captain');
       }

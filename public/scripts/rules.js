@@ -57,8 +57,8 @@ function projectedTeamInfo(total, players){
 }
 
 function multiplierFor2027(stats, captain, superCaptain, name){
-  var dateOfGame = stats.boxscore.split('-').last().slice(0,8);
-  var gameDate  = dateOfGame.slice(0,4) + "-" + dateOfGame.slice(4,6) + "-" + dateOfGame.slice(6,8);
+  var dateOfGame = stats.date.replaceAll('-', '');
+  var gameDate  = stats.date;
   var multiplier = 1;
   if(dateOfGame > "20270307"){
       multiplier = 1.5;

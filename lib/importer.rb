@@ -1,6 +1,7 @@
 require 'nokogiri'
 require 'open-uri'
 require 'json'
+require 'date'
 
 class Importer
   def game(id)
@@ -9,6 +10,7 @@ class Importer
       data = JSON.parse(open("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=#{id}", "User-Agent" => "Mozilla/5.0", ssl_verify_mode: OpenSSL::SSL::VERIFY_NONE).read)
       box[:final] = data["header"]["competitions"][0]["status"]["type"]["completed"]
       boxscore = "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/#{id}"
+      date = Date.parse(data["header"]["competitions"][0]["date"]).to_datetime.to_s.split('T').first
 
       data["boxscore"]["players"].each do |team|
         team["statistics"][0]["athletes"].each do |player|
@@ -30,6 +32,7 @@ class Importer
               :fts => free_throws[0].to_i,
               :fts_attempted => free_throws[1].to_i,
               :boxscore => boxscore
+              :date => date
             }
           end
         end
